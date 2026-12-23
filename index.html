@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://blkykmupxpatiglnewku.supabase.co/functions/v1/onestep-admin/ https://qxxvquxezgarvdijefso.supabase.co/functions/v1/onestep-admin/; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>OneStep 관리자</title>
+<link rel="icon" href="assets/icon-64.png">
+<link rel="stylesheet" href="assets/admin.css">
+<script src="assets/admin.js" defer></script>
+</head>
+<body>
+<noscript>이 페이지를 쓰려면 자바스크립트를 켜 주세요.</noscript>
+<div id="app" hidden>
+  <header>
+    <div class="wrap top">
+      <h1>OneStep 관리자</h1>
+      <button id="logout" class="text" type="button" hidden>로그아웃</button>
+    </div>
+    <div class="wrap">
+      <div class="switch" role="group" aria-label="서버 선택">
+        <button type="button" data-server="dev">개발</button>
+        <button type="button" data-server="prod">운영</button>
+      </div>
+    </div>
+    <p id="banner"><span class="wrap"><strong></strong> <span></span></span></p>
+  </header>
+
+  <main class="wrap">
+    <p id="message" role="status" aria-live="polite" hidden></p>
+
+    <section id="login" class="card narrow" hidden>
+      <h2></h2>
+      <form>
+        <label for="login-id">아이디</label>
+        <input id="login-id" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+        <label for="login-password">비밀번호</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button class="primary" type="submit">로그인</button>
+      </form>
+      <p class="hint">개발과 운영은 비밀번호가 서로 달라요. 5번 틀리면 15분 동안 로그인할 수 없어요.</p>
+    </section>
+
+    <section id="password" class="card narrow" hidden>
+      <h2>새 비밀번호 정하기</h2>
+      <p>임시 비밀번호로는 새 비밀번호만 정할 수 있어요. <strong id="password-until"></strong>까지 마쳐 주세요.</p>
+      <form>
+        <label for="new-password">새 비밀번호 (12자 이상)</label>
+        <input id="new-password" type="password" autocomplete="new-password" maxlength="128" required>
+        <label for="new-password-again">새 비밀번호 한 번 더</label>
+        <input id="new-password-again" type="password" autocomplete="new-password" maxlength="128" required>
+        <button class="primary" type="submit">새 비밀번호 저장</button>
+      </form>
+    </section>
+
+    <div id="settings" hidden>
+      <section class="card">
+        <h2>바꿀 수 있는 설정</h2>
+        <ul id="editable"></ul>
+      </section>
+      <div class="columns">
+        <section class="card">
+          <h2>기능 상태 <span class="tag">보기만 가능</span></h2>
+          <dl id="switches"></dl>
+        </section>
+        <section class="card">
+          <h2>최근 변경</h2>
+          <ol id="changes"></ol>
+        </section>
+      </div>
+      <p class="hint"><span id="session-until"></span>에 자동으로 로그아웃돼요. 페이지를 새로 고치면 다시 로그인해야 해요.</p>
+    </div>
+  </main>
+
+  <dialog id="edit" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title"></h2>
+      <p id="edit-help"></p>
+      <label id="edit-label" for="edit-value"></label>
+      <input id="edit-value" inputmode="numeric" autocomplete="off" maxlength="6">
+      <p id="edit-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="secondary" data-cancel>취소</button>
+        <button type="submit" class="primary">다음</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form id="confirm-form">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-name"></p>
+      <p class="from-to"><span id="confirm-old"></span><span class="arrow" aria-label="에서">→</span><strong id="confirm-new"></strong></p>
+      <p id="confirm-note"></p>
+      <div class="actions">
+        <button type="button" class="secondary" data-cancel>취소</button>
+        <button id="confirm-save" type="submit" class="primary"></button>
+      </div>
+    </form>
+  </dialog>
+</div>
+</body>
+</html>
