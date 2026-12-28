@@ -20,6 +20,11 @@ const settings = {
     name: '하루 AI 사용 횟수', about: '일반 사용자가 하루에 기본으로 쓸 수 있는 AI 횟수예요.',
     unit: '회', max: 1000, empty: '서버 기본값', help: '1부터 1000까지 적을 수 있어요. 비워 두면 서버 기본값을 써요.',
   },
+  // On or off (1 or 0). Shown only where the server gives it.
+  coach_heart_rate: {
+    name: 'AI 코치 심박수 사용', about: '저장과 AI 사용에 모두 동의한 사람의 평균·최고 심박수만 AI 코치에 보내요. 끄면 동의한 사람의 심박수도 보내지 않아요.',
+    onOff: true,
+  },
 }
 
 const states = { off: '꺼짐', waiting: '준비 중', on: '켜짐', testers: '지정한 계정만', public: '전체 공개', true: '켜짐', false: '꺼짐' }
@@ -28,6 +33,7 @@ const logged = {
   'ai_reward_settings.rewarded_ad_max_per_window': 'ads_per_day',
   'ai_reward_settings.reward_requests_per_ad': 'uses_per_ad',
   'ai_reward_settings.daily_ai_limit': 'daily_ai_limit',
+  'coach_settings.heart_rate_enabled': 'coach_heart_rate',
   'subscription_settings.sales_enabled': '구독 판매',
   'group_settings.enabled': '크루',
   'group_settings.creation_limit': '한 사람이 만들 수 있는 크루 수',
@@ -95,7 +101,8 @@ function say(text, good = false) {
 }
 
 function show(key, value, data) {
-  const { unit, empty } = settings[key]
+  const { unit, empty, onOff } = settings[key]
+  if (onOff) return value ? '켜짐' : '꺼짐'
   if (value === null || value === undefined || (key === 'ads_per_day' && value === 0)) {
     return key === 'daily_ai_limit' && data?.default_daily_ai_limit ? `${empty} (${data.default_daily_ai_limit}${unit})` : empty ?? '-'
   }
@@ -121,13 +128,13 @@ function render() {
 }
 
 function renderSettings({ data, expires }) {
-  $('#editable').replaceChildren(...Object.entries(settings).map(([key, setting]) => {
+  $('#editable').replaceChildren(...Object.entries(settings).filter(([key, { onOff }]) => !onOff || key in (data.settings ?? {})).map(([key, setting]) => {
     const row = make('li')
     const text = make('div')
     text.append(make('h3', setting.name), make('p', setting.about))
-    const button = make('button', '변경', 'secondary')
+    const button = make('button', !setting.onOff ? '변경' : data.settings[key] ? '끄기' : '켜기', 'secondary')
     button.type = 'button'
-    button.setAttribute('aria-label', `${setting.name} 변경`)
+    button.setAttribute('aria-label', `${setting.name} ${button.textContent}`)
     button.addEventListener('click', () => openEdit(key))
     row.append(text, make('strong', show(key, data.settings?.[key], data), 'value'), button)
     return row
@@ -199,6 +206,7 @@ async function start(server, result) {
 function openEdit(key) {
   const setting = settings[key]
   editing = { key, server: current, old: sessions[current].data.settings[key] }
+  if (setting.onOff) return confirmChange(editing.old ? 0 : 1)
   $('#edit-title').textContent = setting.name
   $('#edit-help').textContent = setting.help
   $('#edit-label').textContent = `${servers[current].name} 서버의 새 값 (${setting.unit})`
@@ -218,6 +226,12 @@ function openConfirm() {
   else if (value === editing.old) error = '지금 값과 같아요.'
   $('#edit-error').textContent = error
   if (error) return
+  $('#edit').close()
+  confirmChange(value)
+}
+
+function confirmChange(value) {
+  const setting = settings[editing.key]
   editing.value = value
   const { name } = servers[editing.server]
   const { data } = sessions[editing.server]
@@ -227,7 +241,6 @@ function openConfirm() {
   $('#confirm-new').textContent = show(editing.key, value, data)
   $('#confirm-note').textContent = servers[editing.server].note
   $('#confirm-save').textContent = `${name} 서버에 저장`
-  $('#edit').close()
   $('#confirm').showModal()
 }
 
