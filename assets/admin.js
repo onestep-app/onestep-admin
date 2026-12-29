@@ -25,6 +25,10 @@ const settings = {
     name: 'AI 코치 심박수 사용', about: '저장과 AI 사용에 모두 동의한 사람의 평균·최고 심박수만 AI 코치에 보내요. 끄면 동의한 사람의 심박수도 보내지 않아요.',
     onOff: true,
   },
+  course_shapes: {
+    name: '러닝 코스 모양 저장', about: '우리 앱으로 잰 러닝의 코스 모양을 계정에 저장해요. 위도와 경도는 받지 않아요. 끄면 새로 받지 않고, 이미 저장한 모양은 본인에게 계속 보여요.',
+    onOff: true,
+  },
 }
 
 const states = { off: '꺼짐', waiting: '준비 중', on: '켜짐', testers: '지정한 계정만', public: '전체 공개', true: '켜짐', false: '꺼짐' }
@@ -34,6 +38,7 @@ const logged = {
   'ai_reward_settings.reward_requests_per_ad': 'uses_per_ad',
   'ai_reward_settings.daily_ai_limit': 'daily_ai_limit',
   'coach_settings.heart_rate_enabled': 'coach_heart_rate',
+  'course_settings.enabled': 'course_shapes',
   'subscription_settings.sales_enabled': '구독 판매',
   'group_settings.enabled': '크루',
   'group_settings.creation_limit': '한 사람이 만들 수 있는 크루 수',
